@@ -77,3 +77,4 @@ Assets/
 ## Autor
 
 Rafael — Analista Programador, INACAP Chillán.
+Lucas — Analista Programador, INACAP Chillán.
