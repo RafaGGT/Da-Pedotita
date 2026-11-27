@@ -117,6 +117,7 @@ public static class ConfiguradorEvaluacion4
 
         // --- La compuerta es tu "Pared 3.1" (muro final del pasillo superior) ---
         GameObject pared = GameObject.Find("Pared 3.1");
+        if (pared == null) pared = GameObject.Find("Compuerta"); // al repetir el paso no se duplica
         Vector3 O; // centro de la compuerta, a nivel del suelo
         GameObject puerta = pared;
         if (pared != null)
@@ -135,12 +136,12 @@ public static class ConfiguradorEvaluacion4
         // Muy alta para que no se pueda saltar por encima
         Vector3 s = puerta.transform.localScale;
         puerta.name = "Compuerta";
-        puerta.transform.localScale = new Vector3(s.x, 8f, Mathf.Max(s.z, 1f));
-        puerta.transform.position = new Vector3(O.x, O.y + 4f, O.z);
+        puerta.transform.localScale = new Vector3(24f, 14f, 2f);
+        puerta.transform.position = new Vector3(O.x, O.y + 7f, O.z);
         puerta.GetComponent<Renderer>().sharedMaterial = Mat("E4_CompuertaCerrada", new Color(0.85f, 0.1f, 0.1f));
         Compuerta comp = puerta.GetComponent<Compuerta>();
         if (comp == null) comp = Undo.AddComponent<Compuerta>(puerta);
-        comp.Configurar(new Vector3(0f, 9f, 0f), 2f);
+        comp.Configurar(Vector3.zero, 2f);
         EditorUtility.SetDirty(comp);
 
         // --- Materiales con otra ambientación (morado / naranja) ---

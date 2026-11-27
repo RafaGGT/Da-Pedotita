@@ -1,10 +1,9 @@
 using System.Collections;
 using UnityEngine;
 
-// Barrera que empieza cerrada y se levanta cuando el GameManager llama a Abrir().
+// Barrera que empieza cerrada. Al llamar Abrir() se levanta y DESAPARECE por completo.
 public class Compuerta : MonoBehaviour
 {
-    [SerializeField] private Vector3 desplazamientoAbierta = new Vector3(0f, 9f, 0f);
     [SerializeField] private float duracion = 2f;
     [SerializeField] private Color colorAbierta = new Color(0.2f, 1f, 0.3f);
 
@@ -12,9 +11,10 @@ public class Compuerta : MonoBehaviour
 
     public bool EstaAbierta => abierta;
 
+    // Se mantiene por compatibilidad con el configurador (el desplazamiento ahora es automático)
     public void Configurar(Vector3 desplazamiento, float seg)
     {
-        desplazamientoAbierta = desplazamiento; duracion = seg;
+        duracion = seg;
     }
 
     public void Abrir()
@@ -29,8 +29,13 @@ public class Compuerta : MonoBehaviour
         Renderer r = GetComponent<Renderer>();
         if (r != null) r.material.color = colorAbierta;
 
+        // Sube exactamente su propia altura (sirve para cualquier tamaño)
+        float altura = 10f;
+        Collider col = GetComponent<Collider>();
+        if (col != null) altura = col.bounds.size.y + 0.5f;
+
         Vector3 inicio = transform.position;
-        Vector3 fin = inicio + desplazamientoAbierta;
+        Vector3 fin = inicio + Vector3.up * altura;
         float t = 0f;
         while (t < 1f)
         {
@@ -39,6 +44,6 @@ public class Compuerta : MonoBehaviour
             yield return null;
         }
 
-        foreach (Collider c in GetComponents<Collider>()) c.enabled = false;
+        gameObject.SetActive(false); // desaparece
     }
 }
