@@ -1,9 +1,10 @@
 using UnityEngine;
 
+// REEMPLAZA tu CamaraController.cs anterior (se agregó AjustarAlInstante).
 public class CamaraController : MonoBehaviour
 {
     public GameObject jugador;
-    [SerializeField] private float suavizado = 0.15f; // m�s alto = m�s lenta
+    [SerializeField] private float suavizado = 0.15f; // más alto = más lenta
 
     private Vector3 offset;
     private Vector3 velocidadRef;
@@ -16,7 +17,6 @@ public class CamaraController : MonoBehaviour
             enabled = false;
             return;
         }
-        // Guarda la distancia inicial entre c�mara y jugador
         offset = transform.position - jugador.transform.position;
     }
 
@@ -24,5 +24,13 @@ public class CamaraController : MonoBehaviour
     {
         Vector3 destino = jugador.transform.position + offset;
         transform.position = Vector3.SmoothDamp(transform.position, destino, ref velocidadRef, suavizado);
+    }
+
+    // Se usa al reaparecer para que la cámara no "viaje" por todo el mapa
+    public void AjustarAlInstante()
+    {
+        if (jugador == null) return;
+        velocidadRef = Vector3.zero;
+        transform.position = jugador.transform.position + offset;
     }
 }

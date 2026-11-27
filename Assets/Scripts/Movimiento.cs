@@ -1,7 +1,7 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
+// REEMPLAZA tu Movimiento.cs anterior.
+// Ahora el puntaje, el reinicio y la UI viven en GameManager.
 public class Movimiento : MonoBehaviour
 {
     private Rigidbody rb;
@@ -9,22 +9,16 @@ public class Movimiento : MonoBehaviour
     [SerializeField] private float fuerzaSalto = 7f;
     [SerializeField] private float distanciaSuelo = 0.7f;
 
-    [Header("Puntaje")]
-    [SerializeField] private int valorNormal = 1;
-    [SerializeField] private int valorDeluxe = 3;
-    [SerializeField] private int metaPuntos = 15; // se reemplaza en Start por el total disponible
-    [SerializeField] private float retardoReinicio = 1.5f;
-
-    private int puntos = 0;
     private bool quiereSaltar;
-    private bool reiniciando;
-    public Text puntaje;
+
+    // El GameManager lo pone en false al terminar la partida
+    public bool ControlActivo { get; set; } = true;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
 
-        // Material sin fricción para que el jugador no se quede pegado a las paredes
+        // Material sin fricciÃ³n para que el jugador no se quede pegado a las paredes
         Collider col = GetComponent<Collider>();
         col.material = new PhysicsMaterial("SinFriccion")
         {
@@ -32,33 +26,22 @@ public class Movimiento : MonoBehaviour
             staticFriction = 0f,
             frictionCombine = PhysicsMaterialCombine.Minimum
         };
-
-        // La meta es recoger todos los puntos disponibles en la escena
-        int total = ContarConCollider("Coleccionables") * valorNormal
-                  + ContarConCollider("Coleccionables deluxe") * valorDeluxe;
-        if (total > 0) metaPuntos = total;
-
-        Debug.Log("Puntos disponibles en la escena: " + total + " | Meta: " + metaPuntos);
-        ActualizarTexto();
-    }
-
-    // Cuenta solo objetos recolectables reales (ignora contenedores vacíos con el mismo tag)
-    int ContarConCollider(string tag)
-    {
-        int n = 0;
-        foreach (GameObject go in GameObject.FindGameObjectsWithTag(tag))
-            if (go.GetComponent<Collider>() != null) n++;
-        return n;
     }
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (ControlActivo && Input.GetKeyDown(KeyCode.Space))
             quiereSaltar = true;
     }
 
     void FixedUpdate()
     {
+        if (!ControlActivo)
+        {
+            rb.linearVelocity = Vector3.zero;
+            return;
+        }
+
         float h = Input.GetAxis("Horizontal");
         float v = Input.GetAxis("Vertical");
 
@@ -82,37 +65,19 @@ public class Movimiento : MonoBehaviour
                                   out _, distanciaSuelo, ~0, QueryTriggerInteraction.Ignore);
     }
 
-    private void OnTriggerEnter(Collider other)
+    // Reubica al jugador ELIMINANDO todo el impulso previo (requisito de la rÃºbrica)
+    public void Teletransportar(Vector3 posicion, Quaternion rotacion)
     {
-        if (reiniciando) return;
+        if (rb == null) rb = GetComponent<Rigidbody>();
 
-        int valor;
-        if (other.CompareTag("Coleccionables")) valor = valorNormal;
-        else if (other.CompareTag("Coleccionables deluxe")) valor = valorDeluxe;
-        else return;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
 
-        other.gameObject.SetActive(false);
-        puntos += valor;
+        rb.position = posicion;
+        rb.rotation = rotacion;
+        transform.SetPositionAndRotation(posicion, rotacion);
 
-        Debug.Log($"Recogido: {other.gameObject.name} | Tag: {other.tag} | +{valor} | Puntaje total: {puntos}/{metaPuntos}");
-        ActualizarTexto();
-
-        if (puntos >= metaPuntos)
-        {
-            reiniciando = true;
-            Debug.Log($"¡Meta alcanzada ({puntos} puntos)! Reiniciando partida...");
-            Invoke(nameof(ReiniciarPartida), retardoReinicio);
-        }
-    }
-
-    void ActualizarTexto()
-    {
-        if (puntaje != null)
-            puntaje.text = "Puntaje: " + puntos;
-    }
-
-    void ReiniciarPartida()
-    {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        quiereSaltar = false;
+        Physics.SyncTransforms();
     }
 }

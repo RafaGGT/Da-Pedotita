@@ -1,41 +1,28 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
+// REEMPLAZA tu CaidaVacio.cs anterior. Ahora caer al vacío cuesta 1 vida.
 public class CaidaVacio : MonoBehaviour
 {
     [SerializeField] private float limiteY = -10f;
-    [SerializeField] private bool reiniciarNivel = false;
 
-    private Rigidbody rb;
+    private Movimiento mov;
     private Vector3 posicionInicial;
     private Quaternion rotacionInicial;
 
     void Start()
     {
-        rb = GetComponent<Rigidbody>();
+        mov = GetComponent<Movimiento>();
         posicionInicial = transform.position;
         rotacionInicial = transform.rotation;
     }
 
     void FixedUpdate()
     {
-        if (transform.position.y < limiteY)
-            Reaparecer();
-    }
+        if (transform.position.y >= limiteY) return;
 
-    void Reaparecer()
-    {
-        if (reiniciarNivel)
-        {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-            return;
-        }
-
-        rb.linearVelocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
-
-        rb.position = posicionInicial;
-        transform.SetPositionAndRotation(posicionInicial, rotacionInicial);
-        Physics.SyncTransforms();
+        if (GameManager.Instancia != null)
+            GameManager.Instancia.PerderVida("Caíste al vacío");
+        else if (mov != null)
+            mov.Teletransportar(posicionInicial, rotacionInicial); // respaldo si no hay GameManager
     }
 }
